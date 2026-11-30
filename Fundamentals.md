@@ -1,0 +1,34 @@
+**What is LangGraph?**
+
+LangGraph is a framework for building, controlling and managing stateful, multi-step AI applications and agents.
+Imagine you want to build an AI application that handles customer support cases.
+It needs to:
+1. Receive a customer complaint.
+2. Understand what the customer is asking.
+3. Identify the issue category.
+4. Search the relevant documentation.
+5. Prepare a response.
+6. Decide whether human approval is required.st, what happens next, what information is shared between functions, and what happens when a decision needs to be made?
+That's where LangGraph comes in.
+We can implement each operation as a separate function.
+
+**Understand the graph concept**
+
+Think of LangGraph as a flowchart where:
+- Nodes: Individual operations or functions.
+- Edges: Connections that determine the execution flow.Edges define how execution moves between nodes.
+- State: Shared information that moves through the workflow.
+
+-Remember these three definitions for interviews:
+- Node = What operation should be performed?
+- Edge = What should execute next?
+- State = What information is maintained and shared?
+
+Step 1: Install LangGraph
+pip install -U langgraph
+Add it to requirements.txt:
+langgraph
+
+from typing import TypedDict
+
+TypedDict allows us to define the expected structure and types of our state dictionary.
