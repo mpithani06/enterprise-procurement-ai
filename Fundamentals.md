@@ -32,3 +32,38 @@ langgraph
 from typing import TypedDict
 
 TypedDict allows us to define the expected structure and types of our state dictionary.
+TypedDict provides type information for static type checking and developer tooling. It does not automatically perform runtime validation of dictionary values.
+
+The function accesses information from the shared state.  
+Ex: def validate_request(state):
+
+It returns only the field it wants to update:  
+return {
+    "validation_status": "Valid"
+}
+It does not need to return the entire state.
+LangGraph applies this update to the existing state.
+
+Method	        Explanation
+StateGraph()	Creates a graph using the defined state schema
+add_node()	Registers a Python function as a node
+add_edge()	Connects two nodes
+compile()	        Builds the executable graph
+registering nodes does not automatically establish their execution order. We establish that using edges.
+
+START represents the beginning.
+END represents the completion.
+The arrows represent edges.
+
+**State schema vs Initial State vs Node Updates**
+These three terms are often confused-
+Term	        Meaning	                                                                        Example
+State schema	Defines the expected state structure	                        ProcurementState
+Initial state	Information provided when graph execution starts	initial_state
+Node update	New or modified information returned by a node	        {"budget": 35000}
+Think of it this way:
+- Schema = Structure
+- Initial state = Starting information
+- Node update = Changes during execution
+This distinction is very important.
+
