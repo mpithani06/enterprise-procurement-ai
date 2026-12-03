@@ -30,8 +30,11 @@ initial_state = {
     "min_ram_gb": 0,
     "min_storage_gb": 0,
     "budget_per_unit": 0,
-    "total budget": 0,
+    "total_budget": 0,
+    "maximum_budget": 1800000,
+    "budget_status": "",
     "validation_status": "",
+    "clarification_message": "",
     "summary": ""
 }
 
@@ -40,5 +43,11 @@ result = graph.invoke(initial_state)
 print("\n Final Procurement Result:")
 print(result)
 
-for key, value in result.items():
-    print(f"{key}: {value}")
+# for key, value in result.items():
+#     print(f"{key}: {value}")
+
+# print(f"""{{
+#     "total_budget: {result["total_budget"]},
+#     "maximum_budget":{result["maximum_budget"]},
+#     "budget_status": {result["budget_status"]},
+#     }}""")
