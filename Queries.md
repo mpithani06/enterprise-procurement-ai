@@ -42,3 +42,28 @@ No. A node can return only the fields it wants to update. LangGraph applies the 
 
 **What happens when a node updates an existing state field?**
 By default, the new value replaces the previous value for that field.
+
+**What is a node in LangGraph?**
+A node is an individual operation in a LangGraph workflow. It can be a Python function that receives the current state, performs some operation and returns updates to the state. For example, in our procurement application, we have separate nodes for extracting purchase requirements, validating them and calculating the total budget.
+
+**Can a LangGraph node call an external API?**
+Yes. A node can call:
+- REST APIs
+- Databases
+- External services
+- LLMs
+- Other Python functions
+For example, our vendor discovery node can call a vendor management API to retrieve available vendors.
+
+**Can a node be asynchronous?**
+Yes. LangGraph supports asynchronous nodes using Python's async def and await.
+They are useful when a workflow needs to perform asynchronous operations such as API requests, database queries or other I/O operations.
+
+**Does every node need to return a dictionary?**
+For the normal state-update pattern we're using, nodes return a dictionary containing state updates. LangGraph also supports other control-flow patterns, such as returning a Command to combine state updates with routing instructions.
+
+**What happens if a node encounters an exception?**
+The exception can propagate and fail graph execution unless we handle it or configure an appropriate retry policy. We should distinguish retryable technical failures from business validation failures.
+
+**What happens when a node returns a partial state update?**
+LangGraph applies the update and preserves other fields according to their reducers
