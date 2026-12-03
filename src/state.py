@@ -10,7 +10,9 @@ class ProcurementState(TypedDict):
     min_storage_gb: int
     budget_per_unit: int
     total_budget: int
-
+    maximum_budget: int
+    budget_status: int
     validation_status: str
+    clarification_message: str
     summary: str
     
