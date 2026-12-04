@@ -1,4 +1,4 @@
- **What is LangGraph?**
+**What is LangGraph?**
 LangGraph is a framework for building stateful AI workflows and agents. It allows us to define different operations as nodes, connect them using edges, and maintain shared state throughout the workflow. It is useful when we need more control over execution, conditional routing, persistence and human approval
 
 
