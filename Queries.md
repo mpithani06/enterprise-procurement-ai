@@ -1,5 +1,5 @@
-**What is LangGraph?**
-L*angGraph is a framework for building stateful AI workflows and agents. It allows us to define different operations as nodes, connect them using edges, and maintain shared state throughout the workflow. It is useful when we need more control over execution, conditional routing, persistence and human approval
+ **What is LangGraph?**
+LangGraph is a framework for building stateful AI workflows and agents. It allows us to define different operations as nodes, connect them using edges, and maintain shared state throughout the workflow. It is useful when we need more control over execution, conditional routing, persistence and human approval
 
 
 **What is the difference between LangChain and LangGraph?**  
@@ -67,3 +67,68 @@ The exception can propagate and fail graph execution unless we handle it or conf
 
 **What happens when a node returns a partial state update?**
 LangGraph applies the update and preserves other fields according to their reducers
+
+**what is parallel execution?**
+Parallel execution means running multiple independent nodes from the same point in a graph.
+This is useful when:
+- Multiple API calls can be made independently.
+- Different agents need to analyze the same input.
+- Multiple documents need independent processing.
+- Different validation checks don't depend on one another.
+
+**How does LangGraph execute parallel nodes?**
+LangGraph uses a Pregel-inspired execution model. It organizes execution into supersteps.
+understand this simplified flow:
+- A node completes and updates the state.
+- LangGraph determines which nodes are ready to run.
+- Independent nodes can execute in the same superstep.
+- Their updates are applied to the shared state.
+- The graph continues when the required work is complete.
+
+**What are reducers in LangGraph?**
+Suppose all three parallel nodes want to update the same state field called check_results.
+For example:
+- Budget node returns ["Budget is within limit"].
+- Specification node returns ["Specifications met"].
+- Quantity node returns ["Quantity is within limit"].- 
+  
+How should LangGraph combine these updates?
+This is where reducers come in.
+A reducer defines how multiple updates to a state field should be combined.
+Without a reducer
+If multiple parallel nodes update the same state field, LangGraph generally cannot decide how to combine those updates and can raise an InvalidUpdateError.
+With a reducer
+We can define a reducer to append the results to a list.
+
+Annotated allows us to attach additional information to a field.
+operator.add combines the lists by concatenating them.
+
+Situation	                                                                        Reducer needed?
+Different parallel nodes update different state fields	No
+Multiple parallel nodes update the same state field	Yes, when their updates need to be combined
+Reducers are especially useful when collecting results from multiple agents, parallel document processing, or multiple independent API calls.
+
+**What is a loop in LangGraph?**
+A loop (also called a cycle) happens when a node connects back to an earlier node.
+A normal edge moves execution forward.
+A cyclic edge sends execution back to an earlier node.
+
+**How do we create a loop?**
+Let's first understand the basic syntax.
+    builder.add_edge("validate_request", "request_clarification")
+    builder.add_edge("request_clarification", "validate_request")
+The second edge connects back to the validation node.
+However, this alone is not enough for a useful workflow. We need a condition to decide whether to repeat or exit.
+That's where add_conditional_edges() comes in.
+
+**Difference between sequential and cyclic workflows**
+In a sequential workflow, nodes execute one after another in a predefined order. In a cyclic workflow, execution can return to a previously executed node based on a condition. This is useful when we need to retry an operation, correct invalid input, or improve an intermediate result before continuing.
+
+**How does add_conditional_edges() control a loop?**
+add_conditional_edges() uses a routing function to evaluate the current state and decide which node should execute next. Based on its return value, the workflow can continue, take another path, or loop back to an earlier node.
+
+**Why do we need a maximum retry count?**
+A maximum retry count prevents infinite loops. If an operation repeatedly fails or the input remains invalid, the workflow should stop retrying after a defined number of attempts and return an appropriate response or error.
+
+**Why connect apply_correction back to validate_request?**
+After applying a correction, we need to validate the updated state again. We should continue to the next procurement steps only when the corrected request passes validation.
